@@ -68,6 +68,9 @@ public final class NavbarPlugin implements KioskPlugin {
     private volatile String path;
     /** The open KS camera view, or null. */
     private volatile String camera;
+    /** The kiosk screen on top, as navigation.view names it, or null when unknown or on an older Kiosk Satellite. */
+    private volatile String screenView;
+    private int screenRevision;
     private volatile boolean screensaver;
     private volatile boolean userHidden;
     /** Kept outside the view so a rebuilt overlay comes back in the same state. */
@@ -111,6 +114,8 @@ public final class NavbarPlugin implements KioskPlugin {
         // KS may reuse this object for a new session. Nothing from the old one applies.
         path = null;
         camera = null;
+        screenView = null;
+        screenRevision++;
         // Stay below KS until its current screensaver state is known.
         screensaver = true;
         userHidden = false;
@@ -135,9 +140,16 @@ public final class NavbarPlugin implements KioskPlugin {
                 issue(host, event, "Could not subscribe to " + event + ": " + unsupported.getMessage());
             }
         }
+        // Hide on screens needs 2026.11.14. Older releases lack the event and the bar simply never hides there.
+        try {
+            host.subscribe("navigation.view");
+        } catch (RuntimeException | LinkageError unsupported) {
+            // Nothing to follow.
+        }
         readDashboard();
         readCamera();
         readScreensaver();
+        readScreen();
         listApps(null);
     }
 
@@ -176,6 +188,10 @@ public final class NavbarPlugin implements KioskPlugin {
             cameraRevision++;
             setCamera(payload);
         }
+        else if ("ks.navigation.view".equals(event)) {
+            screenRevision++;
+            setScreen(payload);
+        }
         else if ("ks.screensaver.state".equals(event)) {
             screensaverRevision++;
             screensaver = payload != null && Boolean.TRUE.equals(payload.get("active"));
@@ -195,6 +211,7 @@ public final class NavbarPlugin implements KioskPlugin {
         readRevision++;
         cameraRevision++;
         screensaverRevision++;
+        screenRevision++;
         root.set(null);
         main.post(this::forgetOverlay);
     }
@@ -256,6 +273,32 @@ public final class NavbarPlugin implements KioskPlugin {
         camera = next;
         main.post(this::closeMenu);
         sync();
+    }
+
+    /** The screen on top changed. */
+    private void setScreen(Map<?, ?> state) {
+        String next = state == null ? null : text(state.get("view"));
+        if (Objects.equals(next, screenView)) return;
+        screenView = next;
+        main.post(this::closeMenu);
+        sync();
+    }
+
+    /** Reads the screen on top when the plugin starts. */
+    private void readScreen() {
+        PluginHost current = host;
+        if (current == null) return;
+        final int revision = ++screenRevision;
+        try {
+            current.executeCommand("getNavigationView", Collections.<String, Object>emptyMap(), (ok, data, error) -> {
+                synchronized (NavbarPlugin.this) {
+                    if (host != current || revision != screenRevision) return;
+                    if (ok && data instanceof Map) setScreen((Map<?, ?>) data);
+                }
+            });
+        } catch (RuntimeException error) {
+            // An older Kiosk Satellite has no such read.
+        }
     }
 
     /** Reads whether a camera view is already open when the plugin starts. */
@@ -354,6 +397,7 @@ public final class NavbarPlugin implements KioskPlugin {
         boolean visible = !userHidden && cfg.visibleAt(path);
         // The views layer covers camera views too, so without Show over camera views the bar hides there.
         if (viewsLayer && camera != null && !cfg.overCameras) visible = false;
+        if (cfg.hidesScreen(screenView)) visible = false;
         try {
             if (!visible) {
                 closeMenu();

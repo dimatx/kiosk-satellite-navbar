@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.0
+
+- **Added** **Hide the bar on screens**: switches that hide the bar while the Calendar, Music Library, alarm list, app launcher, Call a kiosk, Now Playing or another page over the dashboard is open. Since 0.21.0 the bar stays over every screen, and this lets you keep it off screens it covers. Needs Kiosk Satellite 2026.11.14 or newer.
+
 ## 0.21.1
 
 - Documentation only: the README now lists **Open the alarm list** and **Open the timers** as examples for **Any action**.

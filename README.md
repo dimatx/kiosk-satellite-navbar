@@ -90,6 +90,7 @@ Each item has a **Label**, what it **Opens**, and optional icons.
 | Keep the dashboard clear | The dashboard ends above the bar instead of under it. On by default |
 | Show over camera views | Keep the bar on screen while a camera view is open, with a Close button. On by default |
 | Hide the bar on | Pages where the bar stays hidden, picked from your dashboards and Home Assistant's own pages. A bare page such as `energy` also covers its sub-pages |
+| Hide the bar on screens | Switches for the Calendar, Music Library, alarm list, app launcher, Call a kiosk, Now Playing and other pages over the dashboard | Hides the bar while that kiosk screen is open, so it does not cover the screen's own controls. Needs Kiosk Satellite 2026.11.14 or newer. Camera views have **Show over camera views** |
 
 <details>
 <summary><b>Left and right rails</b></summary>

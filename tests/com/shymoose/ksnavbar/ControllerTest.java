@@ -22,6 +22,7 @@ public final class ControllerTest {
         changedDelay();
         cameraOrdering();
         viewsLayer();
+        hideOnScreens();
         statusRecovery();
         stoppedSession();
         layoutBounds();
@@ -136,6 +137,33 @@ public final class ControllerTest {
         f.clock.flush();
         check(f.host.barShows == shows, "in the views layer the bar is not rebuilt for cameras or the screensaver");
         check((Boolean) field(f.plugin, "builtOver"), "in the views layer the bar always carries its camera Close button");
+    }
+
+    private static void hideOnScreens() {
+        Fixture f = new Fixture(0);
+        Map<String, Object> s = settings(0);
+        s.put("hideMusicLibrary", true);
+        f.plugin.configure(s);
+        f.clock.flush();
+        check(!f.host.barHidden, "the bar shows until a chosen screen opens");
+        f.plugin.onEvent("ks.navigation.view", map("view", "calendar"));
+        f.clock.flush();
+        check(!f.host.barHidden, "a screen that is not chosen leaves the bar");
+        f.plugin.onEvent("ks.navigation.view", map("view", "music_library"));
+        f.clock.flush();
+        check(f.host.barHidden, "a chosen screen hides the bar");
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        check(!f.host.barHidden, "the bar returns with the dashboard");
+        check(!f.host.barHidden, "the bar is back before the next check");
+
+        Fixture g = new Fixture(0);
+        s = settings(0);
+        s.put("hideMusicLibrary", true);
+        g.plugin.configure(s);
+        g.host.reply("getNavigationView", true, map("view", "music_library"), null);
+        g.clock.flush();
+        check(g.host.barHidden, "the screen on top at startup counts");
     }
 
     private static void statusRecovery() {
@@ -371,6 +399,7 @@ public final class ControllerTest {
     private static final class Host implements PluginHost {
         final Map<String, List<CommandCallback>> replies = new HashMap<>();
         int barShows;
+        boolean barHidden;
         boolean menu;
         String status = "";
         boolean error;
@@ -383,13 +412,16 @@ public final class ControllerTest {
             replies.get(name).remove(0).onResult(ok, value, error);
         }
         public void showOverlay(String key, OverlaySpec spec, OverlayFactory factory) {
-            if ("bar".equals(key)) barShows++;
+            if ("bar".equals(key)) { barShows++; barHidden = false; }
             else {
                 menu = true;
                 menus.add(factory);
             }
         }
-        public void hideOverlay(String key) { if ("menu".equals(key)) menu = false; }
+        public void hideOverlay(String key) {
+            if ("menu".equals(key)) menu = false;
+            if ("bar".equals(key)) barHidden = true;
+        }
         public void setContentInsets(int l, int t, int r, int b) {}
         final List<String> ran = new ArrayList<>();
         private final List<CommandCallback> actionCallbacks = new ArrayList<>();
