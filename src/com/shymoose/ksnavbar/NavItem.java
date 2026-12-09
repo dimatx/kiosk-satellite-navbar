@@ -20,6 +20,7 @@ final class NavItem {
     static final String WEB = "Web address";
     static final String APP = "App";
     static final String ANY = "Any action";
+    static final String LINK = "Kiosk link";
 
     static final String DEFAULT_ICON = "mdi:circle-outline";
     static final String CAMERA_ICON = "mdi:cctv";
@@ -79,6 +80,7 @@ final class NavItem {
             case CALENDAR: target = NavTarget.calendar(text(row, "calendarView")); break;
             case ACTION: target = NavTarget.action(text(row, "action")); break;
             case WEB: target = NavTarget.url(text(row, "url")); break;
+            case LINK: target = NavTarget.link(text(row, "link")); break;
             case APP: target = NavTarget.app(text(row, "app")); break;
             case ANY: target = NavTarget.any(path == null ? null : path + ".anyAction", row.get("anyAction")); break;
             default: throw new IllegalArgumentException("unknown Opens choice '" + opens + "'");
@@ -145,6 +147,7 @@ final class NavItem {
             case RELOAD: return "mdi:refresh";
             case HOME: return "mdi:home-outline";
             case URL: return "mdi:web";
+        case LINK: return "mdi:link-variant";
             case APP: return "mdi:application-outline";
             case ANY: return "mdi:gesture-tap-button";
             default: return DEFAULT_ICON;

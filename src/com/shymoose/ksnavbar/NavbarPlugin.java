@@ -70,6 +70,8 @@ public final class NavbarPlugin implements KioskPlugin {
     private volatile String camera;
     /** The kiosk screen on top, as navigation.view names it, or null when unknown or on an older Kiosk Satellite. */
     private volatile String screenView;
+    /** A native dashboard's popup or more info dialog on top, or null. */
+    private volatile String screenDialog;
     private int screenRevision;
     private volatile boolean screensaver;
     private volatile boolean userHidden;
@@ -115,6 +117,7 @@ public final class NavbarPlugin implements KioskPlugin {
         path = null;
         camera = null;
         screenView = null;
+        screenDialog = null;
         screenRevision++;
         // Stay below KS until its current screensaver state is known.
         screensaver = true;
@@ -278,8 +281,10 @@ public final class NavbarPlugin implements KioskPlugin {
     /** The screen on top changed. */
     private void setScreen(Map<?, ?> state) {
         String next = state == null ? null : text(state.get("view"));
-        if (Objects.equals(next, screenView)) return;
+        String nextDialog = state == null ? null : text(state.get("dialog"));
+        if (Objects.equals(next, screenView) && Objects.equals(nextDialog, screenDialog)) return;
         screenView = next;
+        screenDialog = nextDialog;
         main.post(this::closeMenu);
         sync();
     }
@@ -397,7 +402,7 @@ public final class NavbarPlugin implements KioskPlugin {
         boolean visible = !userHidden && cfg.visibleAt(path);
         // The views layer covers camera views too, so without Show over camera views the bar hides there.
         if (viewsLayer && camera != null && !cfg.overCameras) visible = false;
-        if (cfg.hidesScreen(screenView)) visible = false;
+        if (cfg.hidesScreen(screenView) || (cfg.hideDialogs && screenDialog != null)) visible = false;
         try {
             if (!visible) {
                 closeMenu();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0
+
+- **Added** a **Kiosk link** choice for **Opens**, on items and menu entries. It runs any ks:// link, such as ks://dashboard/kitchen to open a native dashboard, or ks://timers. Copy a native dashboard's link from its menu. Needs Kiosk Satellite 2026.10.45.
+- **Added** **Popups and dialogs** under **Hide the bar on**, on by default: the bar hides while a native dashboard popup or more info dialog is open, and returns when it closes. Needs Kiosk Satellite 2026.12.8.
+
 ## 0.22.0
 
 - **Added** **Hide the bar on screens**: switches that hide the bar while the Calendar, Music Library, alarm list, app launcher, Call a kiosk, Now Playing or another page over the dashboard is open. Since 0.21.0 the bar stays over every screen, and this lets you keep it off screens it covers. Needs Kiosk Satellite 2026.11.14 or newer.

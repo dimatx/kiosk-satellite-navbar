@@ -50,6 +50,12 @@ public final class NavbarTest {
         rejects(() -> NavTarget.page("https://x.example/a"));
         rejects(() -> NavTarget.camera(""));
         rejects(() -> NavTarget.url("example.com"));
+        eq(NavTarget.Kind.LINK, NavTarget.link(" ks://dashboard/kitchen ").kind);
+        eq("openKioskLink", NavTarget.link("ks://timers").command().name);
+        eq("ks://dashboard/Kitchen", NavTarget.link(" ks://dashboard/Kitchen ").command().arguments.get("url"));
+        rejects(() -> NavTarget.link("https://example.com"));
+        rejects(() -> NavTarget.link("ks://"));
+        rejects(() -> NavTarget.link(""));
         rejects(() -> NavTarget.url("javascript:alert(1)"));
         rejects(() -> NavTarget.url("https://user:pw@example.com"));
         rejects(() -> NavTarget.action("Dance"));

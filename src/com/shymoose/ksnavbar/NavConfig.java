@@ -43,12 +43,14 @@ final class NavConfig {
     final List<String> hideOn;
     /** Kiosk screens, as navigation.view names them, where the bar stays hidden. */
     final java.util.Set<String> hideScreens;
+    /** Hide the bar while a native dashboard shows a popup or more info dialog. */
+    final boolean hideDialogs;
     final List<NavItem> items;
     /** One line per item that could not be used. */
     final List<String> problems;
 
     private NavConfig(Edge edge, Labels labels, float scale, int inset, float opacity, Collapse collapse, int autoCollapse, boolean makeRoom, boolean overCameras,
-                      List<String> hideOn, java.util.Set<String> hideScreens, List<NavItem> items, List<String> problems) {
+                      List<String> hideOn, java.util.Set<String> hideScreens, boolean hideDialogs, List<NavItem> items, List<String> problems) {
         this.edge = edge;
         this.top = edge == Edge.TOP;
         this.vertical = edge == Edge.LEFT || edge == Edge.RIGHT;
@@ -62,6 +64,7 @@ final class NavConfig {
         this.overCameras = overCameras;
         this.hideOn = Collections.unmodifiableList(hideOn);
         this.hideScreens = Collections.unmodifiableSet(hideScreens);
+        this.hideDialogs = hideDialogs;
         this.items = Collections.unmodifiableList(items);
         this.problems = Collections.unmodifiableList(problems);
     }
@@ -108,7 +111,8 @@ final class NavConfig {
         for (int i = 0; i < SCREEN_SETTINGS.length; i += 2) {
             if (Boolean.TRUE.equals(settings.get(SCREEN_SETTINGS[i]))) hideScreens.add(SCREEN_SETTINGS[i + 1]);
         }
-        return new NavConfig(edge, labels, scale, inset, opacity, collapse, autoCollapse, makeRoom, overCameras, hideOn, hideScreens, items, problems);
+        return new NavConfig(edge, labels, scale, inset, opacity, collapse, autoCollapse, makeRoom, overCameras, hideOn, hideScreens,
+            !Boolean.FALSE.equals(settings.get("hideDialogs")), items, problems);
     }
     /** Each Hide on screens switch and the navigation.view name it stands for. */
     static final String[] SCREEN_SETTINGS = {

@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** Where a navbar item goes: a dashboard view, a built-in page, a camera view, the calendar, a kiosk action or a web address. */
 final class NavTarget {
-    enum Kind { PAGE, PANEL, URL, APP, ANY, CAMERA, CALENDAR, MUSIC, NOW_PLAYING, SCREENSAVER, APPS, RELOAD, HOME }
+    enum Kind { PAGE, PANEL, URL, LINK, APP, ANY, CAMERA, CALENDAR, MUSIC, NOW_PLAYING, SCREENSAVER, APPS, RELOAD, HOME }
 
     /** The Kiosk action choices in settings, in the order they are offered. */
     static final String[] ACTIONS = {"Music", "Now playing", "Screensaver", "App launcher", "Reload", "Start page"};
@@ -129,6 +129,15 @@ final class NavTarget {
         throw new IllegalArgumentException("pick a calendar view");
     }
 
+    /** A {@code ks://} link, which Kiosk Satellite runs the way a dashboard button does, such as {@code ks://dashboard/kitchen}. */
+    static NavTarget link(String address) {
+        String text = address == null ? "" : address.trim();
+        if (!text.toLowerCase(Locale.ROOT).startsWith("ks://") || text.length() <= "ks://".length()) {
+            throw new IllegalArgumentException("a kiosk link starts with ks://");
+        }
+        return new NavTarget(Kind.LINK, text);
+    }
+
     static NavTarget url(String address) {
         String text = address == null ? "" : address.trim();
         String lower = text.toLowerCase(Locale.ROOT);
@@ -182,6 +191,7 @@ final class NavTarget {
             case PAGE:
             case PANEL: return new Command("haNavigate", args("path", value));
             case URL: return new Command("loadUrl", args("url", value));
+        case LINK: return new Command("openKioskLink", args("url", value));
             case APP: return new Command("launchApp", args("package", value));
             case ANY: throw new IllegalStateException("An action the user chose runs through runAction");
             case CAMERA: return new Command("showCameraView", args("viewId", value));

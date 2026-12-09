@@ -23,6 +23,7 @@ public final class ControllerTest {
         cameraOrdering();
         viewsLayer();
         hideOnScreens();
+        hideOverPopups();
         statusRecovery();
         stoppedSession();
         layoutBounds();
@@ -164,6 +165,25 @@ public final class ControllerTest {
         g.host.reply("getNavigationView", true, map("view", "music_library"), null);
         g.clock.flush();
         check(g.host.barHidden, "the screen on top at startup counts");
+    }
+
+    private static void hideOverPopups() {
+        Fixture f = new Fixture(0);
+        Map<String, Object> dialog = map("view", "dashboard");
+        dialog.put("dialog", "popup");
+        f.plugin.onEvent("ks.navigation.view", dialog);
+        f.clock.flush();
+        check(f.host.barHidden, "a popup hides the bar");
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        check(!f.host.barHidden, "the bar returns when the popup closes");
+        Map<String, Object> s = settings(0);
+        s.put("hideDialogs", false);
+        Fixture g = new Fixture(0);
+        g.plugin.configure(s);
+        g.plugin.onEvent("ks.navigation.view", dialog);
+        g.clock.flush();
+        check(!g.host.barHidden, "the switch can keep the bar over popups");
     }
 
     private static void statusRecovery() {

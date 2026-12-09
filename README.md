@@ -59,6 +59,7 @@ Each item has a **Label**, what it **Opens**, and optional icons.
 | Page | A dashboard view | Opens the view. The item lights up while it's shown |
 | Built-in page | Energy, Map, Logbook, History, To-do, Media, or Other with a path | Opens a page Home Assistant provides itself. The item stays lit on its tabs, such as Energy's Electricity and Gas |
 | Any action | Anything you can pick in Gestures, such as another plugin's command | Runs the action you choose, with no code in this plugin. Use it to open another plugin's view, such as a doorbell camera, or a kiosk screen the other choices lack, such as **Open the alarm list** or **Open the timers** |
+| Kiosk link | A ks:// link, such as ks://dashboard/kitchen | Opens a native dashboard, or any other kiosk screen that has a link, such as ks://timers. Copy a native dashboard's link from its menu. Needs Kiosk Satellite 2026.10.45 |
 | Camera view | One of the kiosk's camera views | Opens the camera view |
 | Calendar | Default, Day, Week, Month or Schedule | Opens the kiosk's calendar on that view. Default uses the view picked under **Settings > Calendar** |
 | Menu | Up to 16 entries | Opens the menu beside the item, or centered on the bar when it is wider than the bar. More than 6 entries show as a grid |
@@ -91,6 +92,7 @@ Each item has a **Label**, what it **Opens**, and optional icons.
 | Show over camera views | Keep the bar on screen while a camera view is open, with a Close button. On by default |
 | Hide the bar on | Pages where the bar stays hidden, picked from your dashboards and Home Assistant's own pages. A bare page such as `energy` also covers its sub-pages |
 | Hide the bar on screens | Switches for the Calendar, Music Library, alarm list, app launcher, Call a kiosk, Now Playing and other pages over the dashboard | Hides the bar while that kiosk screen is open, so it does not cover the screen's own controls. Needs Kiosk Satellite 2026.11.14 or newer. Camera views have **Show over camera views** |
+| Popups and dialogs | On by default | Hides the bar while a native dashboard popup or more info dialog is open. Needs Kiosk Satellite 2026.12.8 |
 
 <details>
 <summary><b>Left and right rails</b></summary>
