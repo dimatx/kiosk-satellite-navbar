@@ -9,10 +9,6 @@
 | <img src="docs/images/grid.png" alt="A camera grid menu" width="260"> | <img src="docs/images/list.png" alt="A list menu of kiosk actions" width="260"> | <img src="docs/images/tab.png" alt="The bar hidden behind a tab" width="260"> |
 | Long menus, such as cameras, show as tiles | Short menus show as a list | Swipe down to hide the bar behind a tab |
 
-A companion to [Action bar for Kiosk Satellite](https://github.com/dimatx/kiosk-satellite-action-bar): the navigation bar moves between pages, the action bar switches lights, shades and locks in place. Put the navigation bar along the bottom and the action bar on the right, and the dashboard keeps clear of both.
-
-For passive status updates, add [Live notifications for Kiosk Satellite](https://github.com/dimatx/kiosk-satellite-live-notifications) as an optional companion. It rotates through entity-status notifications one at a time on the dashboard or screensaver, so you can keep an eye on appliance progress or a vehicle's ETA without opening a page.
-
 ## Why use it
 
 - **Knows where you are.** The item for the page on screen lights up, however you got there.
@@ -138,6 +134,13 @@ The ZIP lands in `dist/`. Install it with **Plugin Manager > Developer Tools > I
 ## Privacy
 
 Navigation bar sends nothing anywhere. It asks Kiosk Satellite to open dashboard pages, camera views, web addresses and kiosk actions you configure, and reads which page is showing so it can highlight the right item. It has no network access of its own and never sees a Home Assistant token.
+
+## More Kiosk Satellite plugins
+
+- [Action bar](https://github.com/dimatx/kiosk-satellite-action-bar) — controls for lights, shades, locks and more.
+- [Live notifications](https://github.com/dimatx/kiosk-satellite-live-notifications) — rotating entity updates on dashboards and screensavers.
+- [Door card](https://github.com/dimatx/kiosk-satellite-door-card) — door and lock status at a glance.
+- [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance.
 
 ## Credits
 
