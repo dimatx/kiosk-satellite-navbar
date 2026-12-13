@@ -144,8 +144,15 @@ final class NavConfig {
      * entry that does, and otherwise the first item for the page at {@code path}. -1 for none.
      */
     int activeIndex(String path, String camera) {
-        if (camera == null) return activeIndex(path);
-        for (int i = 0; i < items.size(); i++) if (items.get(i).showsCamera(camera)) return i;
+        return activeIndex(path, camera, null);
+    }
+
+    /**
+     * The item for where the kiosk is: the open camera view, else the kiosk screen on top as navigation.view names
+     * it (an item lights up while the timers or the calendar it opens are on screen), else the page. -1 for none.
+     */
+    int activeIndex(String path, String camera, String screen) {
+        for (int i = 0; i < items.size(); i++) if (items.get(i).isAt(path, camera, screen)) return i;
         return -1;
     }
 

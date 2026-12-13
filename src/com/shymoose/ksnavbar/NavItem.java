@@ -166,6 +166,20 @@ final class NavItem {
         for (NavItem child : children) if (child.showsCamera(viewId)) return true;
         return target != null && target.kind == NavTarget.Kind.CAMERA && target.value.equals(viewId);
     }
+    /** Whether this item, or one of its menu entries, opens the kiosk screen on top, such as ks://timers for the timers. */
+    boolean showsScreen(String screen) {
+        if (!NavTarget.isKioskScreen(screen)) return false;
+        for (NavItem child : children) if (child.showsScreen(screen)) return true;
+        return target != null && screen.equals(target.screen());
+    }
+
+    /** Whether this item is where the kiosk is: the open camera view, else the kiosk screen on top, else the page. */
+    boolean isAt(String path, String camera, String screen) {
+        if (camera != null) return showsCamera(camera);
+        if (NavTarget.isKioskScreen(screen)) return showsScreen(screen);
+        return matches(path);
+    }
+
     /** A menu whose tap opens a page, so the menu needs a long press. */
     boolean longPressMenu() { return type == Type.MENU && target != null; }
 

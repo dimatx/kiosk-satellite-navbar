@@ -17,6 +17,7 @@ public final class NavbarTest {
         paths();
         targets();
         screens();
+        activeScreens();
         commands();
         menus();
         guesses();
@@ -79,6 +80,35 @@ public final class NavbarTest {
         eq(null, NavTarget.closeCommand("menu"));
         eq(null, NavTarget.closeCommand(NavTarget.DASHBOARD));
         eq(null, NavTarget.closeCommand(null));
+    }
+
+    /** An item lights up while the kiosk screen it opens is on top, like a page item on its page. */
+    private static void activeScreens() {
+        Map<String, Object> calendar = row("Kalender", NavItem.CALENDAR);
+        calendar.put("calendarView", "Month");
+        Map<String, Object> call = row("Anrufen", NavItem.LINK);
+        call.put("link", "ks://intercom");
+        Map<String, Object> timers = row("Timer", NavItem.LINK);
+        timers.put("link", "ks://timers");
+        Map<String, Object> settings = new HashMap<>();
+        settings.put("items", list(page("Home", "kiosk/home", ""), calendar, call,
+            menuRow("Mehr", "", page("Hilfe", "kiosk/hilfe", ""), timers)));
+        NavConfig cfg = NavConfig.parse(settings);
+        eq(0, cfg.activeIndex("/kiosk/home", null, NavTarget.DASHBOARD));
+        eq(0, cfg.activeIndex("/kiosk/home", null, null));
+        eq(1, cfg.activeIndex("/kiosk/home", null, "calendar"));
+        eq(2, cfg.activeIndex("/kiosk/home", null, "intercom"));
+        // A menu lights up for the screen one of its entries opens, and the entry does too.
+        eq(3, cfg.activeIndex("/kiosk/home", null, "timers"));
+        check(cfg.items.get(3).children.get(1).isAt("/kiosk/home", null, "timers"));
+        check(!cfg.items.get(3).children.get(0).isAt("/kiosk/home", null, "timers"));
+        // A screen no item opens: nothing is lit, since the page under it is not what is on screen.
+        eq(-1, cfg.activeIndex("/kiosk/home", null, "alarms"));
+        // The kiosk menu and camera views are not screens an item stands for.
+        eq(0, cfg.activeIndex("/kiosk/home", null, "menu"));
+        eq(-1, cfg.activeIndex("/kiosk/home", "cam1", "intercom"));
+        // The two-argument form still follows the page only.
+        eq(0, cfg.activeIndex("/kiosk/home", null));
     }
 
     private static void targets() {

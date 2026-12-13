@@ -209,6 +209,15 @@ final class NavTarget {
         }
     }
 
+    /**
+     * Whether {@code screen}, as navigation.view names it, is a kiosk screen over the dashboard that an item can
+     * stand for, such as the timers or the calendar. The dashboard, the kiosk menu and camera views (followed
+     * through their own event) are not.
+     */
+    static boolean isKioskScreen(String screen) {
+        return screen != null && !DASHBOARD.equals(screen) && !"menu".equals(screen) && !"camera".equals(screen);
+    }
+
     /** The screen a ks:// link opens, from the links Kiosk Satellite documents, or null when it opens none. */
     static String linkScreen(String link) {
         String rest = link.substring("ks://".length()).toLowerCase(Locale.ROOT);

@@ -343,6 +343,8 @@ final class NavViews {
         private String path;
         /** The open KS camera view, or null. */
         private String camera;
+        /** The kiosk screen on top, as navigation.view names it, or null. */
+        private String screen;
         private int active;
         private boolean collapsed;
 
@@ -421,19 +423,26 @@ final class NavViews {
 
         /** The page under the bar and the open camera view, or null. */
         void setLocation(String nextPath, String nextCamera) {
-            if (java.util.Objects.equals(nextPath, path) && java.util.Objects.equals(nextCamera, camera)) return;
+            setLocation(nextPath, nextCamera, null);
+        }
+
+        /** As above, with the kiosk screen on top as navigation.view names it, or null. */
+        void setLocation(String nextPath, String nextCamera, String nextScreen) {
+            if (java.util.Objects.equals(nextPath, path) && java.util.Objects.equals(nextCamera, camera)
+                && java.util.Objects.equals(nextScreen, screen)) return;
             path = nextPath;
             camera = nextCamera;
+            screen = nextScreen;
             bar.setCloseShown(camera != null);
             removeCallbacks(settle);
-            showActive(config.activeIndex(path, camera));
+            showActive(config.activeIndex(path, camera, screen));
         }
 
         /** Falls back to the real page if a tapped page never loads. */
         private final Runnable settle = this::settle;
 
         private void settle() {
-            showActive(config.activeIndex(path, camera));
+            showActive(config.activeIndex(path, camera, screen));
         }
 
         /**
@@ -618,8 +627,12 @@ final class NavViews {
         private final SizeGate gate = new SizeGate(this);
 
         MenuPanel(Context context, KsTheme theme, NavConfig config, int itemIndex, String path, String camera, Menu.Taps taps) {
+            this(context, theme, config, itemIndex, path, camera, null, taps);
+        }
+
+        MenuPanel(Context context, KsTheme theme, NavConfig config, int itemIndex, String path, String camera, String screen, Menu.Taps taps) {
             super(context);
-            menu = new Menu(context, theme, config, itemIndex, path, camera, taps);
+            menu = new Menu(context, theme, config, itemIndex, path, camera, screen, taps);
             ScrollView scroll = new ScrollView(context);
             scroll.setVerticalFadingEdgeEnabled(true);
             scroll.addView(menu, new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
@@ -887,6 +900,8 @@ final class NavViews {
         private final NavItem item;
         private final String path;
         private final String camera;
+        /** The kiosk screen on top, as navigation.view names it, or null. */
+        private final String screen;
         private final boolean grid;
         private int columns;
         private int tileWidth;
@@ -894,11 +909,12 @@ final class NavViews {
         private final List<LinearLayout> entries = new ArrayList<>();
         private KsTheme theme;
 
-        Menu(Context context, KsTheme theme, NavConfig config, int itemIndex, String path, String camera, Taps taps) {
+        Menu(Context context, KsTheme theme, NavConfig config, int itemIndex, String path, String camera, String screen, Taps taps) {
             super(context);
             this.config = config;
             this.item = config.items.get(itemIndex);
             this.camera = camera;
+            this.screen = screen;
             this.path = path;
             this.theme = theme;
             int count = item.children.size();
@@ -981,7 +997,7 @@ final class NavViews {
             int on = color(theme, "onSecondaryContainer", "onSurface");
             for (int i = 0; i < entries.size(); i++) {
                 NavItem child = item.children.get(i);
-                boolean selected = camera != null ? child.showsCamera(camera) : child.matches(path);
+                boolean selected = child.isAt(path, camera, screen);
                 LinearLayout entry = entries.get(i);
                 GradientDrawable background = new GradientDrawable();
                 background.setCornerRadius(px(theme.radiusRow()));

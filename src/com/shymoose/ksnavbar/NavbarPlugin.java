@@ -478,7 +478,7 @@ public final class NavbarPlugin implements KioskPlugin {
                 return;
             }
             NavViews.Root view = root.get();
-            if (view != null) view.setLocation(path, camera);
+            if (view != null) view.setLocation(path, camera, screenView);
         } catch (UnsupportedOperationException olderHost) {
             issue(current, "overlay", "Native overlays need Kiosk Satellite 2026.10.23 or newer.");
         } catch (RuntimeException error) {
@@ -774,7 +774,7 @@ public final class NavbarPlugin implements KioskPlugin {
             root.set(view);
             // The page may have changed while the view was being built, before the worker could see
             // it. Publishing first and then re-reading means no page update is lost.
-            view.setLocation(path, camera);
+            view.setLocation(path, camera, screenView);
             return view;
         }
 
@@ -820,7 +820,7 @@ public final class NavbarPlugin implements KioskPlugin {
 
         @Override public View create(Context context, KsTheme theme) {
             NavItem item = cfg.items.get(index);
-            View view = new NavViews.MenuPanel(context, theme, cfg, index, path, camera, child -> {
+            View view = new NavViews.MenuPanel(context, theme, cfg, index, path, camera, screenView, child -> {
                 try {
                     scheduleAutoCollapse();
                     closeMenu();
