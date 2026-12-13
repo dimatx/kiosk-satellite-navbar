@@ -84,7 +84,7 @@ class ManifestSchemaTest(unittest.TestCase):
 
     def test_keys_match_the_code(self):
         keys = {s['key'] for s in MANIFEST['settings']}
-        for key in ('position', 'labels', 'hideOn', 'scale', 'opacity', 'collapse', 'autoCollapse', 'makeRoom', 'overCameras', 'items'):
+        for key in ('position', 'labels', 'hideOn', 'scale', 'opacity', 'collapse', 'autoCollapse', 'makeRoom', 'overCameras', 'items', 'collapseOnScreens'):
             self.assertIn(key, keys)
             self.assertIn(f'"{key}"', SOURCES['NavConfig'])
         items = next(s for s in MANIFEST['settings'] if s['key'] == 'items')

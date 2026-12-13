@@ -105,6 +105,8 @@ public final class NavbarPlugin implements KioskPlugin {
     /** How long after a tap screens that come to the top are still closed for it, in ms. */
     private static final long LEAVE_MS = 2_000;
     private final Runnable leaveDone = () -> leavingFor = null;
+    /** Main thread. Whether the bar folded itself for the kiosk screen on top, so it opens again when that closes. */
+    private boolean foldedForScreen;
     /** A tap that reaches the bar this late, in ms, is logged. */
     private static final long SLOW_TAP_MS = 150;
     /** An open menu closes after this long, so a wall panel is not left with a menu up. */
@@ -296,6 +298,7 @@ public final class NavbarPlugin implements KioskPlugin {
         screenDialog = nextDialog;
         main.post(this::closeMenu);
         sync();
+        main.post(() -> foldForScreen(next));
         String goal = leavingFor;
         if (goal != null && next != null) {
             if (goal.equals(next)) leavingFor = null;
@@ -514,10 +517,37 @@ public final class NavbarPlugin implements KioskPlugin {
         }
     }
 
+    /**
+     * Main thread. With Fold over kiosk screens, folds the bar into its tab when a kiosk screen such as the timers
+     * comes to the top, and opens it again once the dashboard is back, if it was this that folded it. A bar the
+     * user opened over the screen, or folded by hand, is left as it is.
+     */
+    private void foldForScreen(String screen) {
+        try {
+            NavConfig cfg = config;
+            if (host == null || !cfg.collapseOnScreens) {
+                foldedForScreen = false;
+                return;
+            }
+            if (NavTarget.isKioskScreen(screen)) {
+                if (!collapsed) {
+                    setCollapsed(true);
+                    foldedForScreen = collapsed;
+                }
+            } else if (foldedForScreen) {
+                foldedForScreen = false;
+                if (collapsed) setCollapsed(false);
+            }
+        } catch (RuntimeException error) {
+            log(host, "Could not fold the bar", error);
+        }
+    }
+
     /** Main thread. The overlay went with the old session, so only the bookkeeping is reset. */
     private void forgetOverlay() {
         main.removeCallbacks(autoCollapse);
         main.removeCallbacks(menuTimeout);
+        foldedForScreen = false;
         main.removeCallbacks(leaveDone);
         leavingFor = null;
         shown = false;

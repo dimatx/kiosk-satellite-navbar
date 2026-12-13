@@ -25,6 +25,7 @@ public final class ControllerTest {
         hideOnScreens();
         hideOverPopups();
         leaveScreens();
+        foldOverScreens();
         statusRecovery();
         stoppedSession();
         layoutBounds();
@@ -269,6 +270,68 @@ public final class ControllerTest {
     private static int sent(Fixture f, String command) {
         List<PluginHost.CommandCallback> waiting = f.host.replies.get(command);
         return waiting == null ? 0 : waiting.size();
+    }
+
+    /** Fold over kiosk screens: the bar folds into its tab over a kiosk screen and opens again once it closes. */
+    private static void foldOverScreens() throws Exception {
+        Fixture f = new Fixture(0);
+        Map<String, Object> s = settings(0);
+        s.put("collapseOnScreens", true);
+        f.plugin.configure(s);
+        f.clock.flush();
+        check(!collapsed(f.plugin), "the bar starts open");
+        f.plugin.onEvent("ks.navigation.view", map("view", "timers"));
+        f.clock.flush();
+        check(collapsed(f.plugin), "a kiosk screen folds the bar");
+        f.plugin.onEvent("ks.navigation.view", map("view", "calendar"));
+        f.clock.flush();
+        check(collapsed(f.plugin), "from one screen to the next it stays folded");
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        check(!collapsed(f.plugin), "back on the dashboard it opens again");
+
+        // Folded by hand on the dashboard: a screen that opens and closes leaves it folded.
+        f.plugin.taps.onCollapse();
+        f.clock.flush();
+        f.plugin.onEvent("ks.navigation.view", map("view", "intercom"));
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        check(collapsed(f.plugin), "a bar folded by hand stays folded");
+
+        // Opened by hand over a screen: it stays open there and afterwards.
+        f.plugin.taps.onExpand();
+        f.plugin.onEvent("ks.navigation.view", map("view", "alarms"));
+        f.clock.flush();
+        check(collapsed(f.plugin), "the next screen folds it again");
+        f.plugin.taps.onExpand();
+        f.clock.flush();
+        check(!collapsed(f.plugin), "the user can open it over the screen");
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        check(!collapsed(f.plugin), "and it stays open afterwards");
+
+        // The dashboard's own popups, the kiosk menu and camera views are not kiosk screens.
+        Map<String, Object> popup = map("view", "dashboard");
+        popup.put("dialog", "popup");
+        f.plugin.onEvent("ks.navigation.view", popup);
+        f.plugin.onEvent("ks.navigation.view", map("view", "menu"));
+        f.plugin.onEvent("ks.navigation.view", map("view", "camera"));
+        f.clock.flush();
+        check(!collapsed(f.plugin), "popups, the menu and camera views do not fold the bar");
+
+        // Off by default, and never with Swipe to hide off.
+        Fixture g = new Fixture(0);
+        g.plugin.onEvent("ks.navigation.view", map("view", "timers"));
+        g.clock.flush();
+        check(!collapsed(g.plugin), "without the setting nothing folds");
+        s = settings(0);
+        s.put("collapseOnScreens", true);
+        s.put("collapse", "Off");
+        Fixture h = new Fixture(0);
+        h.plugin.configure(s);
+        h.plugin.onEvent("ks.navigation.view", map("view", "timers"));
+        h.clock.flush();
+        check(!collapsed(h.plugin), "with Swipe to hide off the bar never folds");
     }
 
     private static void statusRecovery() {

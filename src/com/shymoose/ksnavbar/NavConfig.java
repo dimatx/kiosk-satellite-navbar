@@ -36,6 +36,8 @@ final class NavConfig {
     final Collapse collapse;
     /** Seconds without a tap before an open bar collapses again. 0 never does. */
     final int autoCollapse;
+    /** Whether the bar folds into its tab while a kiosk screen is on top, and opens again once it closes. */
+    final boolean collapseOnScreens;
     /** Whether the dashboard keeps clear of the bar. */
     final boolean makeRoom;
     /** Whether the bar stays on screen over an open camera view, with a button to close it. */
@@ -49,7 +51,7 @@ final class NavConfig {
     /** One line per item that could not be used. */
     final List<String> problems;
 
-    private NavConfig(Edge edge, Labels labels, float scale, int inset, float opacity, Collapse collapse, int autoCollapse, boolean makeRoom, boolean overCameras,
+    private NavConfig(Edge edge, Labels labels, float scale, int inset, float opacity, Collapse collapse, int autoCollapse, boolean collapseOnScreens, boolean makeRoom, boolean overCameras,
                       List<String> hideOn, java.util.Set<String> hideScreens, boolean hideDialogs, List<NavItem> items, List<String> problems) {
         this.edge = edge;
         this.top = edge == Edge.TOP;
@@ -60,6 +62,7 @@ final class NavConfig {
         this.opacity = opacity;
         this.collapse = collapse;
         this.autoCollapse = autoCollapse;
+        this.collapseOnScreens = collapseOnScreens;
         this.makeRoom = makeRoom;
         this.overCameras = overCameras;
         this.hideOn = Collections.unmodifiableList(hideOn);
@@ -111,7 +114,8 @@ final class NavConfig {
         for (int i = 0; i < SCREEN_SETTINGS.length; i += 2) {
             if (Boolean.TRUE.equals(settings.get(SCREEN_SETTINGS[i]))) hideScreens.add(SCREEN_SETTINGS[i + 1]);
         }
-        return new NavConfig(edge, labels, scale, inset, opacity, collapse, autoCollapse, makeRoom, overCameras, hideOn, hideScreens,
+        boolean collapseOnScreens = collapse != Collapse.OFF && Boolean.TRUE.equals(settings.get("collapseOnScreens"));
+        return new NavConfig(edge, labels, scale, inset, opacity, collapse, autoCollapse, collapseOnScreens, makeRoom, overCameras, hideOn, hideScreens,
             !Boolean.FALSE.equals(settings.get("hideDialogs")), items, problems);
     }
     /** Each Hide on screens switch and the navigation.view name it stands for. */

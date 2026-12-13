@@ -489,6 +489,18 @@
       }
     },
     {
+      "key": "collapseOnScreens",
+      "type": "boolean",
+      "title": "Fold over kiosk screens",
+      "default": false,
+      "group": "Behavior",
+      "description": "Fold the bar into its tab while the timers, the calendar or another kiosk screen is open.",
+      "visibleWhen": {
+        "key": "collapse",
+        "notEquals": "Off"
+      }
+    },
+    {
       "key": "makeRoom",
       "type": "boolean",
       "title": "Keep the dashboard clear",
