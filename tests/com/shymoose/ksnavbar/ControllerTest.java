@@ -24,6 +24,7 @@ public final class ControllerTest {
         viewsLayer();
         hideOnScreens();
         hideOverPopups();
+        leaveScreens();
         statusRecovery();
         stoppedSession();
         layoutBounds();
@@ -184,6 +185,90 @@ public final class ControllerTest {
         g.plugin.onEvent("ks.navigation.view", dialog);
         g.clock.flush();
         check(!g.host.barHidden, "the switch can keep the bar over popups");
+    }
+
+    /** Issue 12: a page item tapped over the timers, the alarm list or another kiosk screen closes it first. */
+    private static void leaveScreens() {
+        Fixture f = new Fixture(0);
+        NavTarget page = NavTarget.page("lovelace/lights");
+        // On the dashboard a tap only navigates.
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        f.plugin.taps.onTarget(page);
+        check(sent(f, "haNavigate") == 1 && sent(f, "hideCalendar") + sent(f, "hideTimers") == 0, "on the dashboard nothing is closed");
+        f.host.reply("haNavigate", true, true, null);
+        f.clock.flush();
+
+        // Over the alarm list the tap closes it and navigates.
+        f.plugin.onEvent("ks.navigation.view", map("view", "alarms"));
+        f.clock.flush();
+        f.plugin.taps.onTarget(page);
+        check(sent(f, "hideAlarms") == 1 && sent(f, "haNavigate") == 1, "a page tap closes the screen on top and navigates");
+        f.host.reply("hideAlarms", true, null, null);
+        f.host.reply("haNavigate", true, true, null);
+        // The calendar was under the alarm list: it is closed as it comes to the top.
+        f.plugin.onEvent("ks.navigation.view", map("view", "calendar"));
+        f.clock.flush();
+        check(sent(f, "hideCalendar") == 1, "a screen that was underneath is closed too");
+        f.host.reply("hideCalendar", true, null, null);
+        // Once the dashboard is back the tap is done, and a screen opened afterwards stays.
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.plugin.onEvent("ks.navigation.view", map("view", "calendar"));
+        f.clock.flush();
+        check(sent(f, "hideCalendar") == 0, "a screen opened after the tap arrived stays");
+        check(f.host.status.isEmpty(), "closing screens leaves no error");
+
+        // A refusal, as from Kiosk Satellite 2026.12.16 for the timers, is shown and the tap still navigates.
+        f.plugin.onEvent("ks.navigation.view", map("view", "timers"));
+        f.clock.flush();
+        f.plugin.taps.onTarget(page);
+        check(sent(f, "hideTimers") == 1 && sent(f, "haNavigate") == 1, "timers are asked to close");
+        f.host.reply("hideTimers", false, null, "Command is not available through this plugin session");
+        f.host.reply("haNavigate", true, true, null);
+        f.clock.flush();
+        check(f.host.status.contains("timers") && f.host.error, "a refused close is explained");
+
+        // The window ends: a later screen is left alone.
+        f.clock.advance(2_000);
+        f.plugin.onEvent("ks.navigation.view", map("view", "alarms"));
+        f.clock.flush();
+        check(sent(f, "hideAlarms") == 0, "screens are closed only right after a tap");
+
+        // A tap that opens the screen on top leaves it, and one that opens another closes it.
+        NavTarget alarms = NavTarget.link("ks://alarms");
+        f.plugin.taps.onTarget(alarms);
+        check(sent(f, "hideAlarms") == 0 && sent(f, "openKioskLink") == 1, "the screen the tap opens stays");
+        f.host.reply("openKioskLink", true, null, null);
+        f.plugin.taps.onTarget(NavTarget.link("ks://timers"));
+        check(sent(f, "hideAlarms") == 1 && sent(f, "openKioskLink") == 1, "another screen's link closes the one on top");
+        f.host.reply("hideAlarms", true, null, null);
+        f.host.reply("openKioskLink", true, null, null);
+        f.plugin.onEvent("ks.navigation.view", map("view", "timers"));
+        f.clock.flush();
+        check(sent(f, "hideTimers") == 0, "the screen the tap opened is not closed");
+        check(f.host.status.isEmpty(), "a close that works clears the earlier refusal");
+
+        // The screensaver, an app or the user's own action leave the screens alone.
+        f.plugin.taps.onTarget(NavTarget.action("Screensaver"));
+        f.plugin.taps.onTarget(NavTarget.app("com.spotify.music"));
+        check(sent(f, "hideTimers") == 0, "targets that open no screen close none");
+        f.host.reply("startScreensaver", true, null, null);
+        f.host.reply("launchApp", true, null, null);
+
+        // A stopped session drops the pending tap.
+        f.plugin.onEvent("ks.navigation.view", map("view", "calendar"));
+        f.clock.flush();
+        f.plugin.taps.onTarget(page);
+        f.host.reply("hideCalendar", true, null, null);
+        f.host.reply("haNavigate", true, true, null);
+        f.plugin.stop();
+        f.clock.flush();
+        check(f.clock.tasks.isEmpty(), "stop leaves no close window behind");
+    }
+
+    private static int sent(Fixture f, String command) {
+        List<PluginHost.CommandCallback> waiting = f.host.replies.get(command);
+        return waiting == null ? 0 : waiting.size();
     }
 
     private static void statusRecovery() {

@@ -184,6 +184,77 @@ final class NavTarget {
         return kind == Kind.PANEL && here.startsWith(own + "/");
     }
 
+    /** The screen a dashboard page shows under, as navigation.view names it. */
+    static final String DASHBOARD = "dashboard";
+
+    /**
+     * The kiosk screen this target ends on, as navigation.view names it, such as {@link #DASHBOARD} for a page or
+     * {@code timers} for ks://timers. A tap closes the kiosk screens over the dashboard that are not this one, so
+     * the bar always takes you where you tapped. Null for targets that leave the screens as they are: the
+     * screensaver, an app, a reload, a voice or hold link and any action the user chose.
+     */
+    String screen() {
+        switch (kind) {
+            case PAGE:
+            case PANEL:
+            case URL:
+            case HOME: return DASHBOARD;
+            case CAMERA: return "camera";
+            case CALENDAR: return "calendar";
+            case MUSIC: return "overlay_page";
+            case NOW_PLAYING: return "now_playing";
+            case APPS: return "app_launcher";
+            case LINK: return linkScreen(value);
+            default: return null;
+        }
+    }
+
+    /** The screen a ks:// link opens, from the links Kiosk Satellite documents, or null when it opens none. */
+    static String linkScreen(String link) {
+        String rest = link.substring("ks://".length()).toLowerCase(Locale.ROOT);
+        int query = rest.indexOf('?');
+        if (query >= 0) rest = rest.substring(0, query);
+        String[] parts = Paths.stripTrailingSlashes(rest).split("/");
+        String first = parts[0];
+        boolean bare = parts.length == 1;
+        switch (first) {
+            case "dashboard": return DASHBOARD;
+            case "timers": return "timers";
+            case "alarms": return "alarms";
+            case "calendar": return "calendar";
+            case "music-library": return "music_library";
+            case "now-playing": return "now_playing";
+            case "apps":
+            case "launcher": return "app_launcher";
+            case "music-assistant": return "overlay_page";
+            // ks://intercom opens the roster. ks://intercom/<kiosk> calls straight away and leaves the screens.
+            case "intercom": return bare ? "intercom" : null;
+            // ks://camera/close only closes the camera view.
+            case "camera": return parts.length == 2 && "close".equals(parts[1]) ? null : "camera";
+            default: return null;
+        }
+    }
+
+    /**
+     * The KS command that closes a kiosk screen, by its navigation.view name, or null when a plugin has none for it.
+     * hideTimers and hideMusicLibrary are not open to plugins on Kiosk Satellite 2026.12.16, which refuses them; they
+     * are sent anyway so the bar closes those screens as soon as a release allows it.
+     */
+    static String closeCommand(String screen) {
+        if (screen == null) return null;
+        switch (screen) {
+            case "camera": return "hideCameraView";
+            case "now_playing": return "hideNowPlaying";
+            case "music_library": return "hideMusicLibrary";
+            case "calendar": return "hideCalendar";
+            case "timers": return "hideTimers";
+            case "alarms": return "hideAlarms";
+            case "app_launcher": return "hideAppLauncher";
+            case "overlay_page": return "hideOverlayPage";
+            default: return null;
+        }
+    }
+
     /** The KS command that performs this target. */
     Command command() {
         switch (kind) {

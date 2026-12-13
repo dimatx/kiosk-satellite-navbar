@@ -97,6 +97,14 @@ public final class NavbarPlugin implements KioskPlugin {
     private boolean viewsLayer = true;
     private int openMenu = -1;
     private int menuGeneration;
+    /**
+     * While a tap is under way, the screen it ends on, as {@link NavTarget#screen()} names it. Kiosk screens that
+     * come to the top meanwhile, such as one that was under the screen the tap closed, are closed too.
+     */
+    private volatile String leavingFor;
+    /** How long after a tap screens that come to the top are still closed for it, in ms. */
+    private static final long LEAVE_MS = 2_000;
+    private final Runnable leaveDone = () -> leavingFor = null;
     /** A tap that reaches the bar this late, in ms, is logged. */
     private static final long SLOW_TAP_MS = 150;
     /** An open menu closes after this long, so a wall panel is not left with a menu up. */
@@ -118,6 +126,7 @@ public final class NavbarPlugin implements KioskPlugin {
         camera = null;
         screenView = null;
         screenDialog = null;
+        leavingFor = null;
         screenRevision++;
         // Stay below KS until its current screensaver state is known.
         screensaver = true;
@@ -287,6 +296,43 @@ public final class NavbarPlugin implements KioskPlugin {
         screenDialog = nextDialog;
         main.post(this::closeMenu);
         sync();
+        String goal = leavingFor;
+        if (goal != null && next != null) {
+            if (goal.equals(next)) leavingFor = null;
+            else closeScreen(next);
+        }
+    }
+
+    /**
+     * Main thread. Before a tap runs, closes the kiosk screen on top unless the tap ends on it, such as the timers
+     * when a page item is tapped. Kiosk Satellite stacks its screens over the dashboard and haNavigate closes
+     * only camera views, overlay pages and native dashboards, so without this a page item did nothing while the
+     * timers, the alarm list or the calendar were open (dimatx/kiosk-satellite-navbar#12).
+     */
+    private void leaveScreens(NavTarget target) {
+        main.removeCallbacks(leaveDone);
+        String goal = target.screen();
+        String top = screenView;
+        if (goal == null || top == null || goal.equals(top) || NavTarget.DASHBOARD.equals(top)) {
+            leavingFor = null;
+            return;
+        }
+        leavingFor = goal;
+        main.postDelayed(leaveDone, LEAVE_MS);
+        closeScreen(top);
+    }
+
+    /** Any thread. Asks KS to close one kiosk screen. A refusal is shown on the plugin page, since it explains a tap that did not arrive. */
+    private void closeScreen(String screen) {
+        String command = NavTarget.closeCommand(screen);
+        PluginHost current = host;
+        if (command == null || current == null) return;
+        try {
+            current.executeCommand(command, Collections.<String, Object>emptyMap(), (ok, data, error) -> issue(current, "leave",
+                ok ? null : "Could not close the " + screen.replace('_', ' ') + " screen before navigating" + (error == null ? "." : ": " + error)));
+        } catch (RuntimeException error) {
+            issue(current, "leave", "Could not close the " + screen.replace('_', ' ') + " screen before navigating: " + error.getMessage());
+        }
     }
 
     /** Reads the screen on top when the plugin starts. */
@@ -472,6 +518,8 @@ public final class NavbarPlugin implements KioskPlugin {
     private void forgetOverlay() {
         main.removeCallbacks(autoCollapse);
         main.removeCallbacks(menuTimeout);
+        main.removeCallbacks(leaveDone);
+        leavingFor = null;
         shown = false;
         builtOver = false;
         openMenu = -1;
@@ -614,10 +662,11 @@ public final class NavbarPlugin implements KioskPlugin {
             log(current, "Could not report navigation bar status", failure);
         }
     }
-    /** Main thread. A failure is only reported if no newer tap or session has happened since. */
+    /** Main thread. A tap on an item or a menu entry. A failure is only reported if no newer tap or session has happened since. */
     private void run(NavTarget target) {
         PluginHost current = host;
         if (current == null) return;
+        leaveScreens(target);
         int revision = navigation.incrementAndGet();
         try {
             PluginHost.CommandCallback done = (ok, data, error) -> {

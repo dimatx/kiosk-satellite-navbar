@@ -16,6 +16,7 @@ public final class NavbarTest {
     public static void main(String[] args) {
         paths();
         targets();
+        screens();
         commands();
         menus();
         guesses();
@@ -31,6 +32,53 @@ public final class NavbarTest {
         eq("/a/b", Paths.normalize("a/b"));
         eq("/a/b/0", Paths.normalize("/a/b/0"));
 
+    }
+
+    private static void screens() {
+        // Pages end on the dashboard, so a tap closes the kiosk screens over it.
+        eq(NavTarget.DASHBOARD, NavTarget.page("lovelace/0").screen());
+        eq(NavTarget.DASHBOARD, NavTarget.panel("Energy", "").screen());
+        eq(NavTarget.DASHBOARD, NavTarget.action("Start page").screen());
+        eq(NavTarget.DASHBOARD, NavTarget.url("https://example.com").screen());
+        eq(NavTarget.DASHBOARD, NavTarget.link("ks://dashboard/kitchen/lights").screen());
+        // Screens end on themselves, so tapping the open one does not close it.
+        eq("timers", NavTarget.link("ks://timers").screen());
+        eq("timers", NavTarget.link("KS://Timers/").screen());
+        eq("alarms", NavTarget.link("ks://alarms/next").screen());
+        eq("calendar", NavTarget.link("ks://calendar/week").screen());
+        eq("calendar", NavTarget.calendar("Month").screen());
+        eq("music_library", NavTarget.link("ks://music-library").screen());
+        eq("now_playing", NavTarget.link("ks://now-playing").screen());
+        eq("now_playing", NavTarget.action("Now playing").screen());
+        eq("app_launcher", NavTarget.link("ks://launcher").screen());
+        eq("app_launcher", NavTarget.action("App launcher").screen());
+        eq("overlay_page", NavTarget.action("Music").screen());
+        eq("intercom", NavTarget.link("ks://intercom").screen());
+        eq("camera", NavTarget.link("ks://camera/front-door").screen());
+        eq("camera", NavTarget.camera(CAM).screen());
+        // These leave the screens as they are.
+        eq(null, NavTarget.link("ks://intercom/kitchen").screen());
+        eq(null, NavTarget.link("ks://camera/close").screen());
+        eq(null, NavTarget.link("ks://screensaver").screen());
+        eq(null, NavTarget.link("ks://voice/stop").screen());
+        eq(null, NavTarget.link("ks://plugin/ks-navbar/toggle").screen());
+        eq(null, NavTarget.action("Screensaver").screen());
+        eq(null, NavTarget.action("Reload").screen());
+        eq(null, NavTarget.app("com.spotify.music").screen());
+        eq(null, NavTarget.any("items.0.anyAction", java.util.Collections.singletonMap("type", "x")).screen());
+        // The command that closes each screen. Intercom and the menu have none a plugin may run.
+        eq("hideTimers", NavTarget.closeCommand("timers"));
+        eq("hideMusicLibrary", NavTarget.closeCommand("music_library"));
+        eq("hideCalendar", NavTarget.closeCommand("calendar"));
+        eq("hideAlarms", NavTarget.closeCommand("alarms"));
+        eq("hideNowPlaying", NavTarget.closeCommand("now_playing"));
+        eq("hideAppLauncher", NavTarget.closeCommand("app_launcher"));
+        eq("hideOverlayPage", NavTarget.closeCommand("overlay_page"));
+        eq("hideCameraView", NavTarget.closeCommand("camera"));
+        eq(null, NavTarget.closeCommand("intercom"));
+        eq(null, NavTarget.closeCommand("menu"));
+        eq(null, NavTarget.closeCommand(NavTarget.DASHBOARD));
+        eq(null, NavTarget.closeCommand(null));
     }
 
     private static void targets() {
