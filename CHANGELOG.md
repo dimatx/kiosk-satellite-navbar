@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.1
+
+- **Changed** Docs and copy cleanup for consistency.
+
 ## 0.24.0
 
 - **Changed** Over Now Playing, with **Now Playing** under **Hide the bar on** off, the bar now steps aside only while it would cover something: on the bottom edge, its play controls, or the lyrics or queue under the cover. It returns as soon as they go. Needs Kiosk Satellite 2026.12.16; older releases behave as before.
