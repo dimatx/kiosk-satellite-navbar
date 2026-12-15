@@ -20,7 +20,37 @@ public final class NavbarTest {
         menus();
         guesses();
         config();
+        nowPlaying();
         System.out.println("NavbarTest: " + passed + " checks passed");
+    }
+
+    private static void nowPlaying() {
+        // Not Now Playing, or an older Kiosk Satellite without the fields: nothing to step aside for.
+        check(NowPlaying.from(map("view", "dashboard")) == null);
+        check(NowPlaying.from(map("view", "now_playing")) == null);
+        NowPlaying plain = NowPlaying.from(map("view", "now_playing", "nowPlayingLayout", "horizontal",
+            "nowPlayingControls", false));
+        check(!plain.covers("BOTTOM") && !plain.covers("RIGHT"));
+        NowPlaying transport = NowPlaying.from(map("view", "now_playing", "nowPlayingLayout", "horizontal",
+            "nowPlayingControls", true));
+        check(transport.covers("BOTTOM") && !transport.covers("RIGHT") && !transport.covers("LEFT") && !transport.covers("TOP"));
+        NowPlaying lyricsBeside = NowPlaying.from(map("view", "now_playing", "nowPlayingLayout", "horizontal",
+            "nowPlayingPanel", "lyrics", "nowPlayingControls", false));
+        check(lyricsBeside.covers("RIGHT") && !lyricsBeside.covers("BOTTOM"));
+        NowPlaying queueUnder = NowPlaying.from(map("view", "now_playing", "nowPlayingLayout", "vertical",
+            "nowPlayingPanel", "queue", "nowPlayingControls", false));
+        check(queueUnder.covers("BOTTOM") && !queueUnder.covers("RIGHT"));
+        NowPlaying sharedRight = NowPlaying.from(map("view", "now_playing", "nowPlayingLayout", "vertical",
+            "nowPlayingSide", "right", "nowPlayingControls", false));
+        check(sharedRight.covers("RIGHT") && !sharedRight.covers("LEFT"));
+        check(transport.equals(NowPlaying.from(map("view", "now_playing", "nowPlayingLayout", "horizontal",
+            "nowPlayingControls", true))));
+    }
+
+    private static Map<String, Object> map(Object... pairs) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) out.put((String) pairs[i], pairs[i + 1]);
+        return out;
     }
 
     private static void paths() {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.0
+
+- **Changed** Over Now Playing, with **Now Playing** under **Hide the bar on** off, the bar now steps aside only while it would cover something: on the bottom edge, its play controls, or the lyrics or queue under the cover. It returns as soon as they go. Needs Kiosk Satellite 2026.12.16; older releases behave as before.
+
 ## 0.23.0
 
 - **Added** a **Kiosk link** choice for **Opens**, on items and menu entries. It runs any ks:// link, such as ks://dashboard/kitchen to open a native dashboard, or ks://timers. Copy a native dashboard's link from its menu. Needs Kiosk Satellite 2026.10.45.

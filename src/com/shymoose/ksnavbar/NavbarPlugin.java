@@ -72,6 +72,8 @@ public final class NavbarPlugin implements KioskPlugin {
     private volatile String screenView;
     /** A native dashboard's popup or more info dialog on top, or null. */
     private volatile String screenDialog;
+    /** How Now Playing is drawn while it is the screen on top, or null. */
+    private volatile NowPlaying nowPlaying;
     private int screenRevision;
     private volatile boolean screensaver;
     private volatile boolean userHidden;
@@ -118,6 +120,7 @@ public final class NavbarPlugin implements KioskPlugin {
         camera = null;
         screenView = null;
         screenDialog = null;
+        nowPlaying = null;
         screenRevision++;
         // Stay below KS until its current screensaver state is known.
         screensaver = true;
@@ -282,9 +285,12 @@ public final class NavbarPlugin implements KioskPlugin {
     private void setScreen(Map<?, ?> state) {
         String next = state == null ? null : text(state.get("view"));
         String nextDialog = state == null ? null : text(state.get("dialog"));
-        if (Objects.equals(next, screenView) && Objects.equals(nextDialog, screenDialog)) return;
+        NowPlaying nextPlaying = NowPlaying.from(state);
+        if (Objects.equals(next, screenView) && Objects.equals(nextDialog, screenDialog)
+            && Objects.equals(nextPlaying, nowPlaying)) return;
         screenView = next;
         screenDialog = nextDialog;
+        nowPlaying = nextPlaying;
         main.post(this::closeMenu);
         sync();
     }
@@ -403,6 +409,9 @@ public final class NavbarPlugin implements KioskPlugin {
         // The views layer covers camera views too, so without Show over camera views the bar hides there.
         if (viewsLayer && camera != null && !cfg.overCameras) visible = false;
         if (cfg.hidesScreen(screenView) || (cfg.hideDialogs && screenDialog != null)) visible = false;
+        // Over Now Playing the bar steps aside while it would cover its controls, lyrics or queue.
+        NowPlaying playing = nowPlaying;
+        if (playing != null && playing.covers(cfg.edge.name())) visible = false;
         try {
             if (!visible) {
                 closeMenu();
