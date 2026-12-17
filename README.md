@@ -1,13 +1,17 @@
 # Navigation bar for Kiosk Satellite
 
-<p align="center"><img src="docs/images/bar.png" alt="The navigation bar along the bottom of a dashboard" width="720"></p>
+<p align="center"><img src="docs/images/bar.png" alt="Navigation bar along the bottom of a dashboard" width="720"></p>
 
-A native navigation bar for wall panels: highlights the current page, opens menus and camera grids, and keeps the dashboard clear. **Requires Kiosk Satellite 2026.10.42 or newer.**
+**Every page, menu and camera, one tap away.**
 
-| Grid menu | List menu | Hidden |
-| :---: | :---: | :---: |
-| <img src="docs/images/grid.png" alt="A camera grid menu" width="260"> | <img src="docs/images/list.png" alt="A list menu of kiosk actions" width="260"> | <img src="docs/images/tab.png" alt="The bar hidden behind a tab" width="260"> |
-| Long menus show as tiles | Short menus show as a list | Swipe down to hide behind a tab |
+Give your wall panel a native navigation bar that always shows where you are and gets out of the way when you don't need it. Menus and camera grids open right from the bar. **Requires Kiosk Satellite 2026.10.42 or newer.**
+
+## Highlights
+
+- **Know where you are.** The item for the current page lights up.
+- **Reach more with fewer taps.** Menus open as a list, or as a grid above 6 entries (up to 16).
+- **Keep the dashboard clear.** Swipe the bar behind a tab, or let it hide after a delay you choose.
+- **Put it where it fits.** Bottom, top, or a rail on the left or right.
 
 ## Install
 
@@ -23,6 +27,11 @@ Or add `https://github.com/dimatx/kiosk-satellite-navbar` under **Settings → P
 4. With Fleet Management, add it to a profile's **Plugins** row so every kiosk gets the same bar.
 
 ## What it shows
+
+| Grid menu | List menu | Hidden |
+| :---: | :---: | :---: |
+| <img src="docs/images/grid.png" alt="Camera grid menu" width="260"> | <img src="docs/images/list.png" alt="List menu of kiosk actions" width="260"> | <img src="docs/images/tab.png" alt="Bar hidden behind a tab" width="260"> |
+| Long menus show as tiles | Short menus show as a list | Swipe down to hide behind a tab |
 
 Each item has a **Label**, what it **Opens**, and optional icons.
 
@@ -43,15 +52,20 @@ Each item has a **Label**, what it **Opens**, and optional icons.
 | Show over camera views | Bar stays over camera views, with a Close button |
 | Hide the bar on | Pages, kiosk screens, popups and dialogs where the bar hides |
 
-Full tables, menus, hiding, rails, gestures and build notes: [docs/reference.md](docs/reference.md).
+Menus, hiding, rails, gestures and build notes: [docs/reference.md](docs/reference.md).
 
 ## Layout
 
-The bar sits on the bottom or top edge, or as a rail on the left or right. It follows each kiosk's **Scale UI** (2026.10.30 and newer).
+| Edge | Behavior |
+| --- | --- |
+| Bottom, Top | Full-width bar |
+| Left, Right | Rail |
+
+The bar follows each kiosk's **Scale UI** (2026.10.30 and newer).
 
 ## Privacy
 
-Sends nothing anywhere. It asks Kiosk Satellite to open the pages, views and actions you configure, and reads which page is showing. It has no network access and never sees a Home Assistant token.
+Private by design: the bar sends nothing anywhere, has no network access and never sees a Home Assistant token. It only asks Kiosk Satellite to open the pages, views and actions you configure, and reads which page is showing.
 
 ## Development
 
@@ -67,9 +81,10 @@ See [docs/reference.md](docs/reference.md#build-from-source) and [docs/releasing
 - [Action bar](https://github.com/dimatx/kiosk-satellite-action-bar) — controls for lights, shades, locks and more
 - [Live notifications](https://github.com/dimatx/kiosk-satellite-live-notifications) — rotating entity updates on dashboards and screensavers
 - [Uptime card](https://github.com/dimatx/kiosk-satellite-uptime-card) — monitor status at a glance
-- [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance
 - [Door card](https://github.com/dimatx/kiosk-satellite-door-card) — door and lock status at a glance
-
+- [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance
+- [Vehicle card](https://github.com/dimatx/kiosk-satellite-vehicle-card) — battery, charging and controls for your car
+- [Battery card](https://github.com/dimatx/kiosk-satellite-battery-card) — low and critical batteries at a glance
 ## Credits
 
 Built for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) by [@jxlarrea](https://github.com/jxlarrea), whose native plugin SDK, overlays, pickers and icons make a bar like this possible. Started from the [plugin template](https://github.com/jxlarrea/kiosk-satellite-plugins).

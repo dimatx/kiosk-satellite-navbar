@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.3
+
+- **Changed** README rewritten for clarity.
+
 ## 0.24.2
 
 - **Changed** Redrawn plugin icon.
