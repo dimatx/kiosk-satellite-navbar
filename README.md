@@ -85,6 +85,7 @@ See [docs/reference.md](docs/reference.md#build-from-source) and [docs/releasing
 - [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance
 - [Vehicle card](https://github.com/dimatx/kiosk-satellite-vehicle-card) — battery, charging and controls for your car
 - [Battery card](https://github.com/dimatx/kiosk-satellite-battery-card) — low and critical batteries at a glance
+- [Days until card](https://github.com/dimatx/ks-days-until-card) — countdown to your next event
 ## Credits
 
 Built for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) by [@jxlarrea](https://github.com/jxlarrea), whose native plugin SDK, overlays, pickers and icons make a bar like this possible. Started from the [plugin template](https://github.com/jxlarrea/kiosk-satellite-plugins).
