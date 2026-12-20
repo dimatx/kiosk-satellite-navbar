@@ -69,12 +69,10 @@ Private by design: the bar sends nothing anywhere, has no network access and nev
 
 ## Development
 
-```sh
-python3 tools/test.py
-python3 tools/build.py
-```
-
-See [docs/reference.md](docs/reference.md#build-from-source) and [docs/releasing.md](docs/releasing.md). Changes: [CHANGELOG.md](CHANGELOG.md). Problems: [Issues](https://github.com/dimatx/kiosk-satellite-navbar/issues).
+- **Test:** `python3 tools/test.py`
+- **Build:** `python3 tools/build.py`
+- **Release:** publish a `vX.Y.Z` release and the **Release** workflow attaches the assets. Never upload them by hand ([docs/releasing.md](docs/releasing.md)).
+- **More:** [build from source](docs/reference.md#build-from-source), [changelog](CHANGELOG.md) and [Issues](https://github.com/dimatx/kiosk-satellite-navbar/issues).
 
 ## More Kiosk Satellite plugins
 
@@ -86,6 +84,7 @@ See [docs/reference.md](docs/reference.md#build-from-source) and [docs/releasing
 - [Vehicle card](https://github.com/dimatx/kiosk-satellite-vehicle-card) — battery, charging and controls for your car
 - [Battery card](https://github.com/dimatx/kiosk-satellite-battery-card) — low and critical batteries at a glance
 - [Days until card](https://github.com/dimatx/ks-days-until-card) — countdown to your next event
+
 ## Credits
 
 Built for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) by [@jxlarrea](https://github.com/jxlarrea), whose native plugin SDK, overlays, pickers and icons make a bar like this possible. Started from the [plugin template](https://github.com/jxlarrea/kiosk-satellite-plugins).
