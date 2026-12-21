@@ -1,37 +1,88 @@
+<div align="center">
+
+<img src="assets/icon.png" alt="Navigation bar" width="96">
+
 # Navigation bar for Kiosk Satellite
 
-<p align="center"><img src="docs/images/bar.png" alt="Navigation bar along the bottom of a dashboard" width="720"></p>
+### Every page, menu and camera, one tap away.
 
-**Every page, menu and camera, one tap away.**
+<p>
+<a href="https://github.com/jxlarrea/kiosk-satellite"><img src="https://img.shields.io/badge/Kiosk%20Satellite-2026.10.42%2B-41BDF5.svg" alt="Kiosk Satellite 2026.10.42 or newer"></a>
+<a href="https://github.com/dimatx/kiosk-satellite-navbar/releases/latest"><img src="https://img.shields.io/github/v/release/dimatx/kiosk-satellite-navbar?label=Release&color=e2702f" alt="The latest release"></a>
+<a href="https://github.com/dimatx/kiosk-satellite-navbar/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-green.svg" alt="Apache-2.0 license"></a>
+</p>
 
-Give your wall panel a native navigation bar that always shows where you are and gets out of the way when you don't need it. Menus and camera grids open right from the bar. **Requires Kiosk Satellite 2026.10.42 or newer.**
+A [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) plugin that gives your wall panel a native navigation bar, with menus and camera grids that open right from it.
 
-## Highlights
+<p>
+<a href="https://kiosksatellite.com/redirect/plugin/?repository=dimatx/kiosk-satellite-navbar"><img src="https://kiosksatellite.com/img/badges/plugin-add.svg" alt="Install in Kiosk Satellite"></a>
+</p>
+
+<p>
+<a href="#get-started">Get started</a> &middot;
+<a href="#what-it-shows">What it shows</a> &middot;
+<a href="#settings">Settings</a> &middot;
+<a href="CHANGELOG.md">Changelog</a> &middot;
+<a href="#contributing">Contributing</a>
+</p>
+
+<p>
+<img src="docs/images/bar.png" alt="Navigation bar along the bottom of a dashboard" width="760">
+</p>
+
+</div>
+
+## Features
+
+| Menus as tiles | Menus as a list |
+| :---: | :---: |
+| ![Camera grid menu opening above the bar](docs/images/grid.png) | ![List menu of kiosk actions](docs/images/list.png) |
+| Long menus show as tiles | Short menus show as a list |
+
+| Out of the way | Where it fits |
+| :---: | :---: |
+| ![Bar hidden behind a small tab](docs/images/tab.png) | ![Bar as a rail on the left edge, with the current page lit](docs/images/rail.png) |
+| Swipe the bar behind a tab, or let it hide after a delay | Bottom, top, or a rail on the left or right |
+
+| Pick a page | Build a menu |
+| :---: | :---: |
+| ![The item editor with a label, a page and an icon](docs/images/editor-page.png) | ![The item editor with a menu and its entries](docs/images/editor-menu.png) |
+| Choose the page an item opens and its icon | Add entries to a menu, up to 16 |
+
+Also built in:
+
+- 💡 **Current page lit.** The item for the page you are on stays highlighted.
+- 📹 **Cameras and calendar.** Items open a camera view or the calendar directly.
+- ⚡ **Any action.** An item runs a kiosk action, an app, a `ks://` link or a web address.
+- 🔍 **Scales with the kiosk.** The bar follows each kiosk's **Scale UI**.
+- 🖥️ **Fleet ready.** Add it to a profile's **Plugins** row and every kiosk gets the same bar.
+
+<details>
+<summary><b>Every feature in detail</b></summary>
 
 - **Know where you are.** The item for the current page lights up.
-- **Reach more with fewer taps.** Menus open as a list, or as a grid above 6 entries (up to 16).
-- **Keep the dashboard clear.** Swipe the bar behind a tab, or let it hide after a delay you choose.
-- **Put it where it fits.** Bottom, top, or a rail on the left or right.
+- **Reach more with fewer taps.** Menus open as a list, or as a grid above 6 entries (up to 16). A long press opens a menu if the item also has a page.
+- **Keep the dashboard clear.** Swipe the bar behind a tab, or hide it after a delay you choose. The dashboard can end above the bar instead of under it.
+- **Put it where it fits.** Bottom or top as a full-width bar, left or right as a rail. Choose label visibility, 80-140% size and opacity.
+- **Open anything.** A page, built-in page, menu, camera view, calendar, kiosk action, app, any action, a `ks://` link or an `https://` address.
+- **Stay over cameras.** The bar can remain over camera views, with a Close button.
+- **Hide it where it does not belong.** Name the pages, kiosk screens, popups and dialogs where the bar hides.
+- **Follows Scale UI** on Kiosk Satellite 2026.10.30 and newer.
+- **One bar for every kiosk** with Fleet Management.
 
-## Install
+</details>
 
-[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/kiosk-satellite-navbar)
+## Get started
 
-Or add `https://github.com/dimatx/kiosk-satellite-navbar` under **Settings → Plugin Manager → Add plugin**. Enable it on each kiosk.
+You need Kiosk Satellite **2026.10.42** or newer. Fleet Management is optional.
 
-## Set up
-
-1. Turn on **Navigation bar**. It starts with a Home item.
-2. Open **Navigation bar** and add your items under **Items**.
-3. Adjust position, size and hiding under **Appearance** and **Behavior**.
-4. With Fleet Management, add it to a profile's **Plugins** row so every kiosk gets the same bar.
+1. **Install it** with the badge above, or add `https://github.com/dimatx/kiosk-satellite-navbar` under **Settings → Plugin Manager → Add plugin**.
+2. **Turn it on** for each kiosk. Switch on **Navigation bar** and it starts with a Home item.
+3. **Add your items.** Open **Navigation bar** and add them under **Items**.
+4. **Tune it.** Adjust position, size and hiding under **Appearance** and **Behavior**.
+5. **Share it.** With Fleet Management, add the plugin to a profile's **Plugins** row so every kiosk gets the same bar.
 
 ## What it shows
-
-| Grid menu | List menu | Hidden |
-| :---: | :---: | :---: |
-| <img src="docs/images/grid.png" alt="Camera grid menu" width="260"> | <img src="docs/images/list.png" alt="List menu of kiosk actions" width="260"> | <img src="docs/images/tab.png" alt="Bar hidden behind a tab" width="260"> |
-| Long menus show as tiles | Short menus show as a list | Swipe down to hide behind a tab |
 
 Each item has a **Label**, what it **Opens**, and optional icons.
 
@@ -44,6 +95,13 @@ Each item has a **Label**, what it **Opens**, and optional icons.
 | Any action, Kiosk link | Runs any action or `ks://` link |
 | Web address | Loads an `https://` address |
 
+## Settings
+
+<img src="docs/images/settings.png" alt="The settings page with Appearance, Items, Behavior and Hide the bar on" width="360">
+
+<details>
+<summary><b>Every setting</b></summary>
+
 | Setting | What it does |
 | --- | --- |
 | Position, Labels, Size, Opacity | Edge (Bottom, Top, Left, Right), label visibility, 80–140% size, translucency |
@@ -52,28 +110,25 @@ Each item has a **Label**, what it **Opens**, and optional icons.
 | Show over camera views | Bar stays over camera views, with a Close button |
 | Hide the bar on | Pages, kiosk screens, popups and dialogs where the bar hides |
 
-Menus, hiding, rails, gestures and build notes: [docs/reference.md](docs/reference.md).
-
-## Layout
-
 | Edge | Behavior |
 | --- | --- |
 | Bottom, Top | Full-width bar |
 | Left, Right | Rail |
 
-The bar follows each kiosk's **Scale UI** (2026.10.30 and newer).
+</details>
 
-## Privacy
+Menus, hiding, rails, gestures and build notes: [docs/reference.md](docs/reference.md).
 
-Private by design: the bar sends nothing anywhere, has no network access and never sees a Home Assistant token. It only asks Kiosk Satellite to open the pages, views and actions you configure, and reads which page is showing.
+## Where data goes
 
-## Development
+Nowhere. The bar sends nothing anywhere, has no network access and never sees a Home Assistant token. It asks Kiosk Satellite to open the pages, views and actions you configure, and reads which page is showing.
+
+## Contributing
 
 - **Test:** `python3 tools/test.py`
 - **Build:** `python3 tools/build.py`
 - **Release:** publish a `vX.Y.Z` release and the **Release** workflow attaches the assets. Never upload them by hand ([docs/releasing.md](docs/releasing.md)).
 - **More:** [build from source](docs/reference.md#build-from-source), [changelog](CHANGELOG.md) and [Issues](https://github.com/dimatx/kiosk-satellite-navbar/issues).
-
 ## More Kiosk Satellite plugins
 
 - [Action bar](https://github.com/dimatx/kiosk-satellite-action-bar) — controls for lights, shades, locks and more
